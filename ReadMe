@@ -1,0 +1,182 @@
+How to run this project.
+swagger link- http://localhost:8080/swagger-ui/index.html
+view table in - Dbeaver application
+docker for database
+first logn with
+prajwal.thorat@tcs.com
+Prajwal@02052002
+then with token authorize admin first then try other api's
+
+
+Browser
+   ↓
+GET /todos
+   ↓
+JWT Filter
+   ↓
+JWT found?
+   ↓
+Username extracted
+   ↓
+User found
+   ↓
+JWT valid?
+   ↓
+YES
+   ↓
+SecurityContext = authenticated user
+   ↓
+Controller
+   ↓
+TodoService
+   ↓
+Database
+🧠 Complete example
+
+Imagine you login:
+
+POST /login
+
+with:
+
+email = asmita@gmail.com
+password = 12345
+Step 1 — Login
+
+Server checks:
+
+Email + Password
+      ↓
+Database
+      ↓
+Correct?
+      ↓
+YES
+Step 2 — Generate JWT
+
+Server creates:
+
+JWT
+ ↓
+Username = asmita@gmail.com
+ ↓
+Expiration = 24 hours
+ ↓
+Signature = created using secret key
+Step 3 — Send JWT to frontend
+
+Frontend stores the token.
+
+Then later:
+
+GET /todos
+
+Frontend sends:
+
+Authorization: Bearer <JWT>
+Step 4 — Filter catches it
+JwtAuthenticationFilter
+
+extracts:
+
+<JWT>
+Step 5 — Read username
+JWT
+ ↓
+asmita@gmail.com
+Step 6 — Find user
+asmita@gmail.com
+ ↓
+Database
+ ↓
+UserDetails
+Step 7 — Validate
+Username matches? ✅
+Token expired? ❌
+
+Therefore:
+VALID ✅
+
+Step 8 — Tell Spring
+SecurityContext
+      ↓
+asmita@gmail.com
+      ↓
+Authenticated = true
+Step 9 — Controller executes
+GET /todos
+       ↓
+TodoController
+       ↓
+TodoService
+       ↓
+Database
+
+
+swagger link- http://localhost:8080/swagger-ui/index.html
+view table in - Dbeaver application
+docker for database
+
+
+
+
+Let's understand the important part
+
+Suppose Swagger sends:
+
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+
+Your code gets:
+
+authHeader
+
+which contains:
+
+Bearer eyJhbGciOiJIUzI1NiJ9...
+
+Then:
+
+authHeader.substring(7)
+
+removes:
+
+Bearer_
+
+Actually, it's:
+
+Bearer␠
+
+which is 7 characters.
+
+So you get:
+
+eyJhbGciOiJIUzI1NiJ9...
+
+That is your JWT.
+
+Then:
+
+jwtService.extractUsername(jwt);
+
+extracts the username/email from the JWT.
+
+Then:
+
+userDetailsService.loadUserByUsername(userEmail);
+
+loads that user from your database.
+
+Then:
+
+jwtService.isTokenValid(jwt, userDetails)
+
+checks whether the token is valid.
+
+Finally:
+
+SecurityContextHolder.getContext()
+        .setAuthentication(authToken);
+
+tells Spring Security:
+
+"This request is authenticated. This is the logged-in user."
